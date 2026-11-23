@@ -1,64 +1,63 @@
 import 'package:converter/src/field.dart';
 
 sealed class ConversionSpec {
-  final bool cache;
+  const ConversionSpec();
 
-  const ConversionSpec({this.cache = true});
-
-  factory ConversionSpec.toObject({required List<Field> fields, required Function creator, bool cache = true}) =>
-      ToObjectConversionSpec(fields: fields, creator: creator, cache: cache);
+  factory ConversionSpec.toObject({required List<Field> fields, required Function creator}) =>
+      ToObjectConversionSpec(fields: fields, creator: creator);
 
   static ConversionSpec toMap<T, K, V>({
     required Map<K, V> Function(T) representAsMap,
     required T Function(Map) creator,
     required ConversionSpec keySpec,
     required ConversionSpec valueSpec,
-    bool cache = true,
-  }) =>
-      ToMapConversionSpec(representAsMap: representAsMap, creator: creator, keySpec: keySpec, valueSpec: valueSpec, cache: cache);
+  }) => ToMapConversionSpec(representAsMap: representAsMap, creator: creator, keySpec: keySpec, valueSpec: valueSpec);
 
   static ConversionSpec toList<E>({
     required Iterable Function(E) representAsList,
     required E Function(Iterable) creator,
     required ConversionSpec elementSpec,
     bool cache = true,
-  }) => ToListConversionSpec(representAsList: representAsList, creator: creator, elementSpec: elementSpec, cache: cache);
+  }) => ToListConversionSpec(representAsList: representAsList, creator: creator, elementSpec: elementSpec);
 
-  factory ConversionSpec.toValue({bool cache = true}) => ToValueConversionSpec(cache: cache);
+  factory ConversionSpec.toValue() => ToValueConversionSpec();
 }
 
 class ToObjectConversionSpec extends ConversionSpec {
   final List<Field> fields;
   final Function creator;
 
-  ToObjectConversionSpec({required this.fields, required this.creator, super.cache});
+  ToObjectConversionSpec({required this.fields, required this.creator});
 
   Field? field(String name) => fields.where((e) => e.name == name).firstOrNull;
 }
 
 class ToMapConversionSpec<T, K, V> extends ConversionSpec {
-  final Map<K, V> Function(T) representAsMap;
+  final Map<K, V> Function(T) _representAsMap;
   final T Function(Map) creator;
   final ConversionSpec keySpec;
   final ConversionSpec valueSpec;
 
   const ToMapConversionSpec({
-    required this.representAsMap,
+    required this._representAsMap,
     required this.creator,
     required this.keySpec,
     required this.valueSpec,
-    super.cache,
   });
+
+  Map<K, V> represent(dynamic object) => _representAsMap(object as T);
 }
 
 class ToListConversionSpec<E> extends ConversionSpec {
-  final Iterable Function(E) representAsList;
+  final Iterable Function(E) _representAsList;
   final E Function(Iterable) creator;
   final ConversionSpec elementSpec;
 
-  const ToListConversionSpec({required this.representAsList, required this.creator, required this.elementSpec, super.cache});
+  const ToListConversionSpec({required this._representAsList, required this.creator, required this.elementSpec});
+
+  Iterable represent(dynamic object) => _representAsList(object as E);
 }
 
 class ToValueConversionSpec extends ConversionSpec {
-  const ToValueConversionSpec({super.cache});
+  const ToValueConversionSpec();
 }
