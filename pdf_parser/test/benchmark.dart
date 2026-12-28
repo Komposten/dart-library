@@ -57,7 +57,7 @@ void _benchmarkFile(File file, int iterations) {
 
   for (var i = 0; i < iterations; i++) {
     final openWatch = Stopwatch()..start();
-    final extractor = PdfExtractor.fromFile(file.path);
+    final extractor = PdfExtractor.fromBytes(file.readAsBytesSync());
     final pageCount = extractor.pageCount;
     openWatch.stop();
     if (openWatch.elapsedMicroseconds / 1000 < bestOpenMs) {
@@ -81,7 +81,7 @@ void _benchmarkFile(File file, int iterations) {
     if (extractMs < bestExtractMs) bestExtractMs = extractMs;
 
     var byteCount = 0;
-    final bytesExtractor = PdfExtractor.fromFile(file.path);
+    final bytesExtractor = PdfExtractor.fromBytes(file.readAsBytesSync());
     final bytesWatch = Stopwatch()..start();
     for (final element in bytesExtractor.extract()) {
       if (element is PdfImage) {

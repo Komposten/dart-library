@@ -55,9 +55,9 @@ void main() {
       expect(iterator.moveNext(), isFalse);
     });
 
-    test('extractPage and extract ranges', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('004-pdflatex-4-pages/pdflatex-4-pages.pdf'),
+    test('extractPage and extract ranges', () async {
+      final extractor = await loadExtractor(
+        '004-pdflatex-4-pages/pdflatex-4-pages.pdf',
       );
       expect(extractor.extractPage(0).every((e) => e.pageIndex == 0), isTrue);
       expect(
@@ -107,9 +107,9 @@ void main() {
   });
 
   group('PdfImage', () {
-    test('bytes are cached and rawBytes are available', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('003-pdflatex-image/pdflatex-image.pdf'),
+    test('bytes are cached and rawBytes are available', () async {
+      final extractor = await loadExtractor(
+        '003-pdflatex-image/pdflatex-image.pdf',
       );
       final image = extractor.extract().whereType<PdfImage>().first;
       expect(image.format, PdfImageFormat.jpeg);
@@ -123,9 +123,9 @@ void main() {
       expect(image.bounds.height, closeTo(200, 0.1));
     });
 
-    test('PNG bytes are cached and valid', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('008-reportlab-inline-image/inline-image.pdf'),
+    test('PNG bytes are cached and valid', () async {
+      final extractor = await loadExtractor(
+        '008-reportlab-inline-image/inline-image.pdf',
       );
       final image = extractor.extract().whereType<PdfImage>().first;
       expect(image.format, PdfImageFormat.png);
@@ -135,10 +135,8 @@ void main() {
       expect(png.height, 16);
     });
 
-    test('smask bytes are cached', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('023-cmyk-image/cmyk-image.pdf'),
-      );
+    test('smask bytes are cached', () async {
+      final extractor = await loadExtractor('023-cmyk-image/cmyk-image.pdf');
       final image = extractor.extract().whereType<PdfImage>().first;
       // This image has no SMask.
       expect(image.smaskBytes, isNull);

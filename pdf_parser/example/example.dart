@@ -1,8 +1,10 @@
+import 'dart:io';
+
 import 'package:pdf_parser/pdf_parser.dart';
 
 void main(List<String> args) {
   final path = args.isNotEmpty ? args[0] : 'book.pdf';
-  final extractor = PdfExtractor.fromFile(path);
+  final extractor = PdfExtractor.fromBytes(File(path).readAsBytesSync());
   print('Pages: ${extractor.pageCount}');
 
   for (final element in extractor.extract(fromPage: 0, toPage: 2)) {

@@ -14,10 +14,8 @@ String allText(Iterable<PdfElement> elements) =>
 
 void main() {
   group('basic text extraction', () {
-    test('minimal document', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('001-trivial/minimal-document.pdf'),
-      );
+    test('minimal document', () async {
+      final extractor = await loadExtractor('001-trivial/minimal-document.pdf');
       expect(extractor.pageCount, 1);
       final elements = extractor.extract().toList();
       final lines = textLines(elements);
@@ -36,11 +34,9 @@ void main() {
       expect(images(elements), isEmpty);
     });
 
-    test('libreoffice writer document', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath(
-          '002-trivial-libre-office-writer/002-trivial-libre-office-writer.pdf',
-        ),
+    test('libreoffice writer document', () async {
+      final extractor = await loadExtractor(
+        '002-trivial-libre-office-writer/002-trivial-libre-office-writer.pdf',
       );
       final elements = extractor.extract().toList();
       final lines = textLines(elements);
@@ -50,9 +46,9 @@ void main() {
       expect(lines.first.fontSize, closeTo(10.0, 0.01));
     });
 
-    test('four page document', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('004-pdflatex-4-pages/pdflatex-4-pages.pdf'),
+    test('four page document', () async {
+      final extractor = await loadExtractor(
+        '004-pdflatex-4-pages/pdflatex-4-pages.pdf',
       );
       expect(extractor.pageCount, 4);
       final elements = extractor.extract().toList();
@@ -62,9 +58,9 @@ void main() {
       expect(allText(elements), contains('Hello, here is some text'));
     });
 
-    test('bold and italic style detection', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('011-google-doc-document/google-doc-document.pdf'),
+    test('bold and italic style detection', () async {
+      final extractor = await loadExtractor(
+        '011-google-doc-document/google-doc-document.pdf',
       );
       final elements = extractor.extract().toList();
       final lines = textLines(elements);
@@ -83,10 +79,8 @@ void main() {
       expect(image.format, PdfImageFormat.png);
     });
 
-    test('pdfkit document', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('022-pdfkit/pdfkit.pdf'),
-      );
+    test('pdfkit document', () async {
+      final extractor = await loadExtractor('022-pdfkit/pdfkit.pdf');
       final elements = extractor.extract().toList();
       final lines = textLines(elements);
       expect(lines, hasLength(3));
@@ -95,19 +89,15 @@ void main() {
       expect(lines.first.fontName, contains('DejaVuSans-Bold'));
     });
 
-    test('pdfa document', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('021-pdfa/crazyones-pdfa.pdf'),
-      );
+    test('pdfa document', () async {
+      final extractor = await loadExtractor('021-pdfa/crazyones-pdfa.pdf');
       final elements = extractor.extract().toList();
       expect(allText(elements), contains('The Crazy Ones'));
       expect(allText(elements), contains('crazy ones'));
     });
 
-    test('tagged pdf with form xobject', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('030-tagged-pdf/tagged.pdf'),
-      );
+    test('tagged pdf with form xobject', () async {
+      final extractor = await loadExtractor('030-tagged-pdf/tagged.pdf');
       expect(extractor.pageCount, 3);
       final elements = extractor.extract().toList();
       expect(
@@ -119,7 +109,7 @@ void main() {
       expect(images(elements).first.height, 2);
     });
 
-    test('nested page tree', () {
+    test('nested page tree', () async {
       final builder = PdfBuilder();
       final font = builder.addObject(
         '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
@@ -150,7 +140,7 @@ void main() {
       expect(allText(extractor.extract()), 'Nested');
     });
 
-    test('multiple content streams are concatenated', () {
+    test('multiple content streams are concatenated', () async {
       final builder = PdfBuilder();
       final font = builder.addObject(
         '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
@@ -174,9 +164,9 @@ void main() {
       expect(allText(extractor.extract()), 'Hello World');
     });
 
-    test('text field appearances', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('035-text-field-appearances/text-field-appearances.pdf'),
+    test('text field appearances', () async {
+      final extractor = await loadExtractor(
+        '035-text-field-appearances/text-field-appearances.pdf',
       );
       expect(extractor.pageCount, 3);
       final elements = extractor.extract().toList();
@@ -185,22 +175,21 @@ void main() {
   });
 
   group('encrypted pdf', () {
-    test('throws PdfEncryptedException', () {
+    test('throws PdfEncryptedException', () async {
+      final bytes = await loadAsset(
+        '005-libreoffice-writer-password/libreoffice-writer-password.pdf',
+      );
       expect(
-        () => PdfExtractor.fromFile(
-          assetPath(
-            '005-libreoffice-writer-password/libreoffice-writer-password.pdf',
-          ),
-        ),
+        () => PdfExtractor.fromBytes(bytes),
         throwsA(isA<PdfEncryptedException>()),
       );
     });
   });
 
   group('images and filters', () {
-    test('ASCII85 image', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('007-imagemagick-images/imagemagick-ASCII85Decode.pdf'),
+    test('ASCII85 image', () async {
+      final extractor = await loadExtractor(
+        '007-imagemagick-images/imagemagick-ASCII85Decode.pdf',
       );
       final imgs = images(extractor.extract());
       expect(imgs, hasLength(1));
@@ -212,9 +201,9 @@ void main() {
       expect(png.height, 16);
     });
 
-    test('LZW image', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('007-imagemagick-images/imagemagick-lzw.pdf'),
+    test('LZW image', () async {
+      final extractor = await loadExtractor(
+        '007-imagemagick-images/imagemagick-lzw.pdf',
       );
       final imgs = images(extractor.extract());
       expect(imgs, hasLength(1));
@@ -224,9 +213,9 @@ void main() {
       expect(png.height, 16);
     });
 
-    test('CCITT image', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('007-imagemagick-images/imagemagick-CCITTFaxDecode.pdf'),
+    test('CCITT image', () async {
+      final extractor = await loadExtractor(
+        '007-imagemagick-images/imagemagick-CCITTFaxDecode.pdf',
       );
       final imgs = images(extractor.extract());
       expect(imgs, hasLength(1));
@@ -236,9 +225,9 @@ void main() {
       expect(imgs.first.bytes, isNotEmpty);
     });
 
-    test('imagemagick multi-page images', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('007-imagemagick-images/imagemagick-images.pdf'),
+    test('imagemagick multi-page images', () async {
+      final extractor = await loadExtractor(
+        '007-imagemagick-images/imagemagick-images.pdf',
       );
       expect(extractor.pageCount, 6);
       final imgs = images(extractor.extract());
@@ -247,9 +236,9 @@ void main() {
       expect(imgs.where((i) => i.format == PdfImageFormat.png), hasLength(5));
     });
 
-    test('inline image', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('008-reportlab-inline-image/inline-image.pdf'),
+    test('inline image', () async {
+      final extractor = await loadExtractor(
+        '008-reportlab-inline-image/inline-image.pdf',
       );
       final elements = extractor.extract().toList();
       expect(allText(elements), 'Test');
@@ -263,9 +252,9 @@ void main() {
       expect(png.height, 16);
     });
 
-    test('grayscale indexed image', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('019-grayscale-image/grayscale-image.pdf'),
+    test('grayscale indexed image', () async {
+      final extractor = await loadExtractor(
+        '019-grayscale-image/grayscale-image.pdf',
       );
       final imgs = images(extractor.extract());
       expect(imgs, hasLength(1));
@@ -278,10 +267,8 @@ void main() {
       expect(png.colorType, 0);
     });
 
-    test('CMYK indexed image', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('023-cmyk-image/cmyk-image.pdf'),
-      );
+    test('CMYK indexed image', () async {
+      final extractor = await loadExtractor('023-cmyk-image/cmyk-image.pdf');
       final imgs = images(extractor.extract());
       expect(imgs, hasLength(1));
       expect(imgs.first.width, 756);
@@ -292,9 +279,9 @@ void main() {
       expect(png.colorType, 2);
     });
 
-    test('PNG predictors produce identical images', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('031-png-predictors/png-predictors.pdf'),
+    test('PNG predictors produce identical images', () async {
+      final extractor = await loadExtractor(
+        '031-png-predictors/png-predictors.pdf',
       );
       final imgs = images(extractor.extract());
       expect(imgs, hasLength(2));
@@ -307,11 +294,9 @@ void main() {
       expect(png.colorType, 2);
     });
 
-    test('low bit depth PNG predictors', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath(
-          '032-png-predictors-low-bit-depth/png-predictors-low-bit-depth.pdf',
-        ),
+    test('low bit depth PNG predictors', () async {
+      final extractor = await loadExtractor(
+        '032-png-predictors-low-bit-depth/png-predictors-low-bit-depth.pdf',
       );
       expect(extractor.pageCount, 3);
       final imgs = images(extractor.extract());
@@ -330,9 +315,9 @@ void main() {
       }
     });
 
-    test('brotli image falls back to raw bytes', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('033-brotli-predictors/brotli-predictors.pdf'),
+    test('brotli image falls back to raw bytes', () async {
+      final extractor = await loadExtractor(
+        '033-brotli-predictors/brotli-predictors.pdf',
       );
       final elements = extractor.extract().toList();
       final imgs = images(elements);
@@ -343,9 +328,9 @@ void main() {
       expect(allText(elements), contains('Brotli'));
     });
 
-    test('image references deduplication', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('028-image-references-deduplication/wrong-references.pdf'),
+    test('image references deduplication', () async {
+      final extractor = await loadExtractor(
+        '028-image-references-deduplication/wrong-references.pdf',
       );
       expect(extractor.pageCount, 3);
       final imgs = images(extractor.extract());
@@ -354,9 +339,9 @@ void main() {
   });
 
   group('rotation, crop box and page size', () {
-    test('cropped rotated scaled pages', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('027-cropped-rotated-scaled/cropped-rotated-scaled.pdf'),
+    test('cropped rotated scaled pages', () async {
+      final extractor = await loadExtractor(
+        '027-cropped-rotated-scaled/cropped-rotated-scaled.pdf',
       );
       expect(extractor.pageCount, 4);
       expect(extractor.pageSize(0), const PdfSize(384, 504));
@@ -368,7 +353,7 @@ void main() {
       expect(allText(elements), contains('bottom right'));
     });
 
-    test('inherited page attributes from Pages node', () {
+    test('inherited page attributes from Pages node', () async {
       final builder = PdfBuilder();
       final font = builder.addObject(
         '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
@@ -395,7 +380,7 @@ void main() {
       expect(allText(extractor.extract()), 'Inherited');
     });
 
-    test('UserUnit scales page size and bounds', () {
+    test('UserUnit scales page size and bounds', () async {
       final builder = PdfBuilder();
       final font = builder.addObject(
         '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
@@ -421,10 +406,8 @@ void main() {
       expect(line.bounds.top, closeTo(160.8, 0.1));
     });
 
-    test('rotated arabic pages', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('015-arabic/habibi-rotated.pdf'),
-      );
+    test('rotated arabic pages', () async {
+      final extractor = await loadExtractor('015-arabic/habibi-rotated.pdf');
       expect(extractor.pageCount, 4);
       final elements = extractor.extract().toList();
       final lines = textLines(elements);
@@ -435,10 +418,8 @@ void main() {
       }
     });
 
-    test('arabic text with combining marks', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('015-arabic/habibi.pdf'),
-      );
+    test('arabic text with combining marks', () async {
+      final extractor = await loadExtractor('015-arabic/habibi.pdf');
       final elements = extractor.extract().toList();
       final lines = textLines(elements);
       expect(lines, hasLength(1));
@@ -447,9 +428,9 @@ void main() {
   });
 
   group('multicolumn and built-in Type1 encoding', () {
-    test('extracts text and bold heading', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('026-latex-multicolumn/multicolumn.pdf'),
+    test('extracts text and bold heading', () async {
+      final extractor = await loadExtractor(
+        '026-latex-multicolumn/multicolumn.pdf',
       );
       expect(extractor.pageCount, 3);
       final elements = extractor.extract().toList();
@@ -466,35 +447,35 @@ void main() {
   });
 
   group('page ranges and API', () {
-    test('extract page range is inclusive', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('004-pdflatex-4-pages/pdflatex-4-pages.pdf'),
+    test('extract page range is inclusive', () async {
+      final extractor = await loadExtractor(
+        '004-pdflatex-4-pages/pdflatex-4-pages.pdf',
       );
       final elements = extractor.extract(fromPage: 1, toPage: 2).toList();
       final pages = elements.map((e) => e.pageIndex).toSet();
       expect(pages, {1, 2});
     });
 
-    test('extractPage extracts a single page', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('004-pdflatex-4-pages/pdflatex-4-pages.pdf'),
+    test('extractPage extracts a single page', () async {
+      final extractor = await loadExtractor(
+        '004-pdflatex-4-pages/pdflatex-4-pages.pdf',
       );
       final elements = extractor.extractPage(3).toList();
       expect(elements, isNotEmpty);
       expect(elements.every((e) => e.pageIndex == 3), isTrue);
     });
 
-    test('toPage greater than page count is clamped', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('004-pdflatex-4-pages/pdflatex-4-pages.pdf'),
+    test('toPage greater than page count is clamped', () async {
+      final extractor = await loadExtractor(
+        '004-pdflatex-4-pages/pdflatex-4-pages.pdf',
       );
       final elements = extractor.extract(fromPage: 2, toPage: 99).toList();
       expect(elements.map((e) => e.pageIndex).toSet(), {2, 3});
     });
 
-    test('invalid ranges throw RangeError', () {
-      final extractor = PdfExtractor.fromFile(
-        assetPath('004-pdflatex-4-pages/pdflatex-4-pages.pdf'),
+    test('invalid ranges throw RangeError', () async {
+      final extractor = await loadExtractor(
+        '004-pdflatex-4-pages/pdflatex-4-pages.pdf',
       );
       expect(() => extractor.extract(fromPage: -1).toList(), throwsRangeError);
       expect(() => extractor.extract(fromPage: 4).toList(), throwsRangeError);
@@ -506,7 +487,7 @@ void main() {
       expect(() => extractor.pageSize(4), throwsRangeError);
     });
 
-    test('extraction is lazy per page', () {
+    test('extraction is lazy per page', () async {
       // Page 0 is valid; page 1 uses an unsupported content stream filter.
       final builder = PdfBuilder();
       final font = builder.addObject(
@@ -552,7 +533,7 @@ void main() {
   });
 
   group('xref fallback and incremental updates', () {
-    test('reconstructs objects when startxref is broken', () {
+    test('reconstructs objects when startxref is broken', () async {
       final builder = PdfBuilder();
       final font = builder.addObject(
         '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
@@ -576,7 +557,7 @@ void main() {
       expect(allText(extractor.extract()), 'Recovered');
     });
 
-    test('uses updated objects from incremental update', () {
+    test('uses updated objects from incremental update', () async {
       final builder = PdfBuilder();
       final font = builder.addObject(
         '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',

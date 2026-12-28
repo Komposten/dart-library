@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'content.dart';
@@ -13,7 +12,7 @@ import 'geometry.dart';
 /// parse the whole document.
 ///
 /// ```dart
-/// final extractor = PdfExtractor.fromFile('book.pdf');
+/// final extractor = PdfExtractor.fromBytes(pdfBytes);
 /// for (final element in extractor.extract(fromPage: 0, toPage: 9)) {
 ///   switch (element) {
 ///     case PdfTextLine line:
@@ -28,10 +27,6 @@ class PdfExtractor {
 
   /// Creates an extractor for an in-memory PDF.
   PdfExtractor.fromBytes(Uint8List bytes) : _document = PdfDocument(bytes);
-
-  /// Creates an extractor for a PDF file on disk.
-  factory PdfExtractor.fromFile(String path) =>
-      PdfExtractor.fromBytes(File(path).readAsBytesSync());
 
   /// The number of pages in the document.
   int get pageCount => _document.pages.length;

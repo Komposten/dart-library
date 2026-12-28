@@ -1,21 +1,22 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
-/// Returns the path to a sample PDF cloned from py-pdf/sample-files.
+import 'package:archive/archive.dart';
+import 'package:pdf_parser/pdf_parser.dart';
+
+import 'asset_loader_web.dart'
+    if (dart.library.io) 'asset_loader_io.dart'
+    as asset_loader;
+
+/// Loads a sample PDF cloned from py-pdf/sample-files.
 ///
 /// Run `dart run test/setup.dart` to clone the sample files into
 /// `local/sample-files/` if they are missing.
-String assetPath(String name) {
-  final path = 'local/sample-files/$name';
-  if (!File(path).existsSync()) {
-    throw StateError(
-      'Sample file not found: $path\n'
-      'Please run `dart run test/setup.dart`.',
-    );
-  }
-  return path;
-}
+Future<Uint8List> loadAsset(String name) => asset_loader.loadAsset(name);
+
+/// Loads a sample PDF and creates a [PdfExtractor] for it.
+Future<PdfExtractor> loadExtractor(String name) async =>
+    PdfExtractor.fromBytes(await loadAsset(name));
 
 /// Builds simple PDFs with a classic cross-reference table.
 class PdfBuilder {
@@ -58,7 +59,7 @@ class PdfBuilder {
     List<int> data, {
     bool flate = false,
   }) {
-    final bytes = flate ? ZLibEncoder().convert(data) : data;
+    final bytes = flate ? const ZLibEncoder().encodeBytes(data) : data;
     final filter = flate ? '/Filter /FlateDecode ' : '';
     final builder = BytesBuilder(copy: false);
     builder.add(
@@ -355,7 +356,7 @@ PngImage decodePng(Uint8List png) {
   if (width == null || height == null || colorType == null) {
     throw const FormatException('Missing IHDR');
   }
-  final raw = ZLibDecoder().convert(idat.takeBytes());
+  final raw = const ZLibDecoder().decodeBytes(idat.takeBytes());
   final components = colorType == 0
       ? 1
       : colorType == 2

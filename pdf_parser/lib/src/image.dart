@@ -1,5 +1,6 @@
-import 'dart:io';
 import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
 
 import 'colorspace.dart';
 import 'document.dart';
@@ -530,7 +531,7 @@ class PdfImage extends PdfElement {
         scanlines.setRange(dst + 1, dst + 1 + available, pixels, src);
       }
     }
-    final compressed = ZLibEncoder(level: 6).convert(scanlines);
+    final compressed = const ZLibEncoder().encodeBytes(scanlines, level: 6);
     final builder = BytesBuilder(copy: false);
     builder.add(const [137, 80, 78, 71, 13, 10, 26, 10]);
     final ihdr = Uint8List(13);
@@ -543,7 +544,7 @@ class PdfImage extends PdfElement {
     ihdr[11] = 0; // filter
     ihdr[12] = 0; // interlace
     _writeChunk(builder, 'IHDR', ihdr);
-    _writeChunk(builder, 'IDAT', Uint8List.fromList(compressed));
+    _writeChunk(builder, 'IDAT', compressed);
     _writeChunk(builder, 'IEND', Uint8List(0));
     return builder.takeBytes();
   }

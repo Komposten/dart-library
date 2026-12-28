@@ -1,10 +1,8 @@
 import 'dart:io';
 
-const _sampleFilesUrl = 'https://github.com/py-pdf/sample-files.git';
-const _sampleFilesDir = 'local/sample-files';
+import 'sample_files_info.dart';
 
-/// Pinned so changes in the sample-files repository cannot break the tests.
-const _sampleFilesCommit = 'ef81aaf7595f8662f063375a9cd5cb6671ffb295';
+const _sampleFilesUrl = 'https://github.com/py-pdf/sample-files.git';
 
 /// Clones the py-pdf/sample-files repository into the gitignored `local/`
 /// directory if the sample PDFs used by the tests are missing.
@@ -12,7 +10,7 @@ const _sampleFilesCommit = 'ef81aaf7595f8662f063375a9cd5cb6671ffb295';
 /// This is run before the tests in CI (see `.github/workflows/build.yaml`).
 Future<void> main() async {
   final packageRoot = _findPackageRoot();
-  final target = Directory('${packageRoot.path}/$_sampleFilesDir');
+  final target = Directory('${packageRoot.path}/$sampleFilesDir');
 
   if (_hasSampleFiles(target)) {
     stdout.writeln('Sample files already available in ${target.path}.');
@@ -25,7 +23,7 @@ Future<void> main() async {
   target.parent.createSync(recursive: true);
 
   stdout.writeln(
-    'Cloning $_sampleFilesUrl at $_sampleFilesCommit into ${target.path}...',
+    'Cloning $_sampleFilesUrl at $sampleFilesCommit into ${target.path}...',
   );
   if (!await _cloneAtCommit(target)) {
     exitCode = 1;
@@ -56,7 +54,7 @@ Future<bool> _cloneAtCommit(Directory target) async {
     '--depth',
     '1',
     'origin',
-    _sampleFilesCommit,
+    sampleFilesCommit,
   ]);
   if (fetched) {
     return _runGit(['-C', target.path, 'checkout', '--detach', 'FETCH_HEAD']);
@@ -73,7 +71,7 @@ Future<bool> _cloneAtCommit(Directory target) async {
     target.path,
     'checkout',
     '--detach',
-    _sampleFilesCommit,
+    sampleFilesCommit,
   ]);
 }
 

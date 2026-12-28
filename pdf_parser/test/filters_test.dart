@@ -1,6 +1,6 @@
-import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:pdf_parser/src/filters.dart';
 import 'package:pdf_parser/src/objects.dart';
 import 'package:test/test.dart';
@@ -79,7 +79,7 @@ void main() {
   group('FlateDecode', () {
     test('decodes zlib data', () {
       final original = 'Compressed content'.codeUnits;
-      final compressed = ZLibEncoder().convert(original);
+      final compressed = const ZLibEncoder().encodeBytes(original);
       final decoded = decodeStreamData(
         streamWith(compressed, filter: 'FlateDecode'),
         (v) => v,
@@ -93,7 +93,7 @@ void main() {
         1, 10, 20, 30, 10, 10, 10, // Sub
         2, 5, 5, 5, 5, 5, 5, // Up
       ];
-      final compressed = ZLibEncoder().convert(raw);
+      final compressed = const ZLibEncoder().encodeBytes(raw);
       final decoded = decodeStreamData(
         streamWith(
           compressed,
@@ -113,7 +113,7 @@ void main() {
     test('applies TIFF predictor', () {
       final original = <int>[10, 20, 30, 20, 30, 40, 15, 25, 35, 25, 35, 45];
       final encoded = encodeTiffPredictor(original, 3, 2, 2);
-      final compressed = ZLibEncoder().convert(encoded);
+      final compressed = const ZLibEncoder().encodeBytes(encoded);
       final decoded = decodeStreamData(
         streamWith(
           compressed,
@@ -132,12 +132,12 @@ void main() {
   });
 
   group('LZWDecode', () {
-    test('decodes LZW data from a sample PDF', () {
+    test('decodes LZW data from a sample PDF', () async {
       // The sample file's image stream uses LZWDecode. Decoding it should
       // produce a 16x16 grayscale image (256 bytes).
-      final bytes = File(
-        assetPath('007-imagemagick-images/imagemagick-lzw.pdf'),
-      ).readAsBytesSync();
+      final bytes = await loadAsset(
+        '007-imagemagick-images/imagemagick-lzw.pdf',
+      );
       // Find the stream dictionary with /LZWDecode and extract its data.
       final text = String.fromCharCodes(bytes);
       final filterIndex = text.indexOf('/LZWDecode');
@@ -163,7 +163,7 @@ void main() {
   group('Filter chains', () {
     test('decodes ASCII85 then Flate', () {
       final original = 'Chained filters'.codeUnits;
-      final compressed = ZLibEncoder().convert(original);
+      final compressed = const ZLibEncoder().encodeBytes(original);
       final encoded = encodeAscii85(compressed);
       final decoded = decodeStreamData(
         streamWith(encoded, filter: ['ASCII85Decode', 'FlateDecode']),
@@ -174,7 +174,7 @@ void main() {
 
     test('applies DecodeParms array for chained filters', () {
       final raw = <int>[1, 10, 20, 30, 10, 10, 10, 2, 5, 5, 5, 5, 5, 5];
-      final compressed = ZLibEncoder().convert(raw);
+      final compressed = const ZLibEncoder().encodeBytes(raw);
       final encoded = encodeAscii85(compressed);
       final stream = PdfStream({
         'Filter': ['ASCII85Decode', 'FlateDecode'],

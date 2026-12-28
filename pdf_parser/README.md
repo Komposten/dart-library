@@ -11,14 +11,17 @@ A fast PDF parser for extracting text and images, with bounding boxes, font info
 - Supports Flate, ASCIIHex, ASCII85, RunLength, and LZW stream filters, including PNG and TIFF predictors.
 - Extracts JPEG (passthrough), lossless images (re-encoded as PNG), inline images, image masks, and soft masks.
 - Lazy, page-by-page extraction: taking only the first few elements does not parse the whole document.
+- Works on both the Dart VM and the web.
 
 ## Usage
 
 ```dart
+import 'dart:io';
+
 import 'package:pdf_parser/pdf_parser.dart';
 
 void main() {
-  final extractor = PdfExtractor.fromFile('book.pdf');
+  final extractor = PdfExtractor.fromBytes(File('book.pdf').readAsBytesSync());
   print('Pages: ${extractor.pageCount}');
 
   for (final element in extractor.extract(fromPage: 0, toPage: 9)) {
@@ -36,8 +39,6 @@ void main() {
   }
 }
 ```
-
-`PdfExtractor.fromBytes(Uint8List bytes)` is available for in-memory PDFs.
 
 ### Page ranges
 
@@ -81,8 +82,6 @@ output combines the soft mask into an alpha channel when possible.
 
 ## Limitations
 
-- Uses `dart:io` for zlib and file I/O, so it targets the Dart VM (including
-  Flutter mobile/desktop), not the web.
 - Encrypted PDFs are not supported; opening one throws
   `PdfEncryptedException`.
 - Annotations, form field values, outlines, and attachments are not extracted.
@@ -107,6 +106,7 @@ run by `dart test`.
 
 ```sh
 dart test
+dart test --platform chrome
 ```
 
 Tests use sample PDFs from the

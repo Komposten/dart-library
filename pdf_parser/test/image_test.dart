@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:archive/archive.dart';
 import 'package:pdf_parser/pdf_parser.dart';
 import 'package:test/test.dart';
 
@@ -91,7 +90,7 @@ void main() {
         1, 10, 20, 30, 10, 10, 10, // Sub
         2, 5, 5, 5, 5, 5, 5, // Up
       ];
-      final compressed = ZLibEncoder().convert(raw);
+      final compressed = const ZLibEncoder().encodeBytes(raw);
       final extractor = imagePdf(
         addImage: (b) => b.addStream(
           '/Type /XObject /Subtype /Image /Width 2 /Height 2 '
@@ -113,7 +112,7 @@ void main() {
     test('TIFF predictor image', () {
       final original = <int>[10, 20, 30, 20, 30, 40, 15, 25, 35, 25, 35, 45];
       final encoded = encodeTiffPredictor(original, 3, 2, 2);
-      final compressed = ZLibEncoder().convert(encoded);
+      final compressed = const ZLibEncoder().encodeBytes(encoded);
       final extractor = imagePdf(
         addImage: (b) => b.addStream(
           '/Type /XObject /Subtype /Image /Width 2 /Height 2 '

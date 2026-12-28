@@ -1,5 +1,6 @@
-import 'dart:io';
 import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
 
 import 'errors.dart';
 import 'objects.dart';
@@ -131,24 +132,32 @@ DecodedStream decodeStreamData(
 
 Uint8List _flateDecode(Uint8List data, PdfDict? parms) {
   if (data.isEmpty) return Uint8List(0);
-  List<int> result;
-  try {
-    result = ZLibDecoder().convert(data);
-  } on FormatException {
+  Uint8List bytes;
+  if (_hasZlibHeader(data)) {
     try {
-      result = ZLibDecoder(raw: true).convert(data);
+      bytes = const ZLibDecoder().decodeBytes(data);
+    } catch (_) {
+      try {
+        bytes = const ZLibDecoder().decodeBytes(data, raw: true);
+      } catch (e) {
+        throw PdfFormatException('Invalid FlateDecode stream: $e');
+      }
+    }
+  } else {
+    try {
+      bytes = const ZLibDecoder().decodeBytes(data, raw: true);
     } catch (e) {
       throw PdfFormatException('Invalid FlateDecode stream: $e');
     }
-  } catch (e) {
-    try {
-      result = ZLibDecoder(raw: true).convert(data);
-    } catch (_) {
-      throw PdfFormatException('Invalid FlateDecode stream: $e');
-    }
   }
-  final bytes = result is Uint8List ? result : Uint8List.fromList(result);
   return _applyPredictor(bytes, parms);
+}
+
+bool _hasZlibHeader(Uint8List data) {
+  if (data.length < 2) return false;
+  final cmf = data[0];
+  final flg = data[1];
+  return (cmf & 0x0F) == 8 && ((cmf << 8) | flg) % 31 == 0;
 }
 
 Uint8List _applyPredictor(Uint8List data, PdfDict? parms) {
