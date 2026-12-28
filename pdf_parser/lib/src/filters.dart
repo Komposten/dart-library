@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:brotli/brotli.dart';
 
 import 'errors.dart';
 import 'objects.dart';
@@ -121,6 +122,9 @@ DecodedStream decodeStreamData(
       case 'LZWDecode':
         data = _lzwDecode(data, p);
         break;
+      case 'BrotliDecode':
+        data = _brotliDecode(data, p);
+        break;
       case 'Crypt':
         throw const PdfUnsupportedException('Crypt filters are not supported');
       default:
@@ -149,6 +153,17 @@ Uint8List _flateDecode(Uint8List data, PdfDict? parms) {
     } catch (e) {
       throw PdfFormatException('Invalid FlateDecode stream: $e');
     }
+  }
+  return _applyPredictor(bytes, parms);
+}
+
+Uint8List _brotliDecode(Uint8List data, PdfDict? parms) {
+  if (data.isEmpty) return Uint8List(0);
+  Uint8List bytes;
+  try {
+    bytes = brotli.decode(data);
+  } catch (e) {
+    throw PdfFormatException('Invalid BrotliDecode stream: $e');
   }
   return _applyPredictor(bytes, parms);
 }

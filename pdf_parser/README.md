@@ -8,7 +8,7 @@ A fast PDF parser for extracting text and images, with bounding boxes, font info
 - Includes bounding boxes, page index, font name/family, font size, bold,   italic, monospace/serif hints, text color, and rendering mode.
 - Handles English, Swedish, Chinese, Arabic, and other Unicode text via `ToUnicode` CMaps, standard encodings, Type1 built-in encodings, and TrueType `cmap` fallback.
 - Supports classic xref tables, xref streams, object streams, incremental updates, and a fallback object scan for damaged files.
-- Supports Flate, ASCIIHex, ASCII85, RunLength, and LZW stream filters, including PNG and TIFF predictors.
+- Supports Flate, ASCIIHex, ASCII85, RunLength, LZW, and Brotli stream filters, including PNG and TIFF predictors.
 - Extracts JPEG (passthrough), lossless images (re-encoded as PNG), inline images, image masks, and soft masks.
 - Lazy, page-by-page extraction: taking only the first few elements does not parse the whole document.
 - Works on both the Dart VM and the web.
@@ -73,8 +73,7 @@ sequences in extracted text.
 - `PdfImageFormat.png`: lossless images decoded and re-encoded as PNG.
 - `PdfImageFormat.jpeg2000`, `ccitt`, `jbig2`: raw encoded data for those
   codecs (not decoded).
-- `PdfImageFormat.raw`: raw stream bytes for unsupported filters (for example
-  Brotli).
+- `PdfImageFormat.raw`: raw stream bytes for unsupported filters.
 
 `PdfImage.rawBytes` contains the decoded stream bytes after lossless filters.
 `PdfImage.smaskBytes` exposes 8-bit alpha values from a soft mask, and PNG
@@ -86,7 +85,6 @@ output combines the soft mask into an alpha channel when possible.
   `PdfEncryptedException`.
 - Annotations, form field values, outlines, and attachments are not extracted.
 - CCITT, JBIG2, and JPEG 2000 image data is returned encoded, not decoded.
-- Brotli streams are not decoded; images using them are returned as raw bytes.
 - This is not a complete PDF renderer or a full PDF implementation; the focus
   is fast extraction of text and images from books and similar documents.
 

@@ -86,7 +86,7 @@ void main() {
     test('unsupported content stream filter throws', () {
       final builder = PdfBuilder();
       final content = builder.addStream(
-        '/Filter /BrotliDecode',
+        '/Filter /FooDecode',
         'BT /F1 12 Tf 10 100 Td (Text) Tj ET'.codeUnits,
       );
       final pages = builder.reserveObject();

@@ -8,6 +8,7 @@ environment:
 
 dependencies:
   archive: ^4.0.9
+  brotli: ^1.1.0
 
 dev_dependencies:
   http: ^1.6.0

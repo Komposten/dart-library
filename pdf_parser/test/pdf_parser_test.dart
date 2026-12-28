@@ -315,16 +315,20 @@ void main() {
       }
     });
 
-    test('brotli image falls back to raw bytes', () async {
+    test('brotli image with PNG predictors matches flate image', () async {
       final extractor = await loadExtractor(
         '033-brotli-predictors/brotli-predictors.pdf',
       );
       final elements = extractor.extract().toList();
       final imgs = images(elements);
       expect(imgs, hasLength(2));
-      expect(imgs.first.format, PdfImageFormat.png);
-      expect(imgs.last.format, PdfImageFormat.raw);
-      expect(imgs.last.bytes, isNotEmpty);
+      expect(imgs[0].format, PdfImageFormat.png);
+      expect(imgs[1].format, PdfImageFormat.png);
+      expect(imgs[0].bytes, imgs[1].bytes);
+      final png = decodePng(imgs[0].bytes);
+      expect(png.width, 256);
+      expect(png.height, 250);
+      expect(png.colorType, 2);
       expect(allText(elements), contains('Brotli'));
     });
 
@@ -499,7 +503,7 @@ void main() {
         flate: true,
       );
       final content1 = builder.addStream(
-        '/Filter /BrotliDecode',
+        '/Filter /FooDecode',
         'BT /F1 12 Tf 10 100 Td (Page two) Tj ET'.codeUnits,
       );
       final pages = builder.reserveObject();

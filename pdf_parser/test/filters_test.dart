@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:brotli/brotli.dart';
+import 'package:pdf_parser/src/errors.dart';
 import 'package:pdf_parser/src/filters.dart';
 import 'package:pdf_parser/src/objects.dart';
 import 'package:test/test.dart';
@@ -128,6 +130,50 @@ void main() {
         (v) => v,
       );
       expect(decoded.data, original);
+    });
+  });
+
+  group('BrotliDecode', () {
+    test('decodes brotli data', () {
+      final original = 'Compressed content'.codeUnits;
+      final compressed = brotli.encode(original);
+      final decoded = decodeStreamData(
+        streamWith(compressed, filter: 'BrotliDecode'),
+        (v) => v,
+      );
+      expect(decoded.data, original);
+    });
+
+    test('applies PNG predictors', () {
+      final raw = <int>[
+        1, 10, 20, 30, 10, 10, 10, // Sub
+        2, 5, 5, 5, 5, 5, 5, // Up
+      ];
+      final compressed = brotli.encode(raw);
+      final decoded = decodeStreamData(
+        streamWith(
+          compressed,
+          filter: 'BrotliDecode',
+          parms: {
+            'Predictor': 15,
+            'Colors': 3,
+            'BitsPerComponent': 8,
+            'Columns': 2,
+          },
+        ),
+        (v) => v,
+      );
+      expect(decoded.data, [10, 20, 30, 20, 30, 40, 15, 25, 35, 25, 35, 45]);
+    });
+
+    test('invalid data throws PdfFormatException', () {
+      expect(
+        () => decodeStreamData(
+          streamWith('not brotli'.codeUnits, filter: 'BrotliDecode'),
+          (v) => v,
+        ),
+        throwsA(isA<PdfFormatException>()),
+      );
     });
   });
 

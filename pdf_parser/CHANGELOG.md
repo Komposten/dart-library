@@ -8,8 +8,8 @@
   `extractPage`.
 - Support for classic xref tables, xref streams, object streams, incremental
   updates, and fallback object reconstruction.
-- Support for Flate, ASCIIHex, ASCII85, RunLength, and LZW filters with PNG and
-  TIFF predictors.
+- Support for Flate, ASCIIHex, ASCII85, RunLength, LZW, and Brotli filters with
+  PNG and TIFF predictors.
 - Support for Type1/TrueType/Type3/Type0 fonts, standard encodings,
   Differences arrays, Type1 built-in encodings, ToUnicode CMaps, and TrueType
   cmap fallback.
