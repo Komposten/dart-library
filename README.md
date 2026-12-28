@@ -4,7 +4,7 @@ A collection of small Dart snippets and scripts provided as reusable packages.
 
 All code in this library is cross-platform and works on both the Dart VM and on web. Most of the code is fully self-contained, with no third-party dependencies (including no dependencies to other packages defined in this repo).
 
-<sub>**AI disclaimer:** Some of these packages contain AI-generated or AI-assisted code. See the README.md files for the individual packages for more details. All AI-generated code has been audited, tested and often rewritten by me (@Komposten).</sub>
+<sub>**AI disclaimer:** Some of these packages contain AI-generated or AI-assisted code. Most AI-generated code has been audited, tested and often rewritten by me (@Komposten). See the README.md files for the individual packages for more details.</sub>
 
 ## Packages
 

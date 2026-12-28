@@ -2,6 +2,8 @@
 
 A fast PDF parser for extracting text and images, with bounding boxes, font information, and style metadata.
 
+<sub>**AI disclaimer:** DeepSeek Flash 4.1 was used to write this entire module, including tests and documentation. The code has been audited by GPT 6.1 Terra but not by me (@Komposten).</sub>
+
 ## Features
 
 - Extracts text lines and images from PDF pages.
