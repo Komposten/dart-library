@@ -1,7 +1,17 @@
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:pdf_parser/src/colorspace.dart';
+import 'package:pdf_parser/src/document.dart';
+import 'package:pdf_parser/src/errors.dart';
+import 'package:pdf_parser/src/filters.dart';
 import 'package:pdf_parser/src/geometry.dart';
+import 'package:pdf_parser/src/objects.dart';
+
+part 'image.dart';
 
 /// Base class for elements extracted from a PDF page.
-abstract class PdfElement {
+sealed class PdfElement {
   /// Zero-based page index.
   int get pageIndex;
 

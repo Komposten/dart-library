@@ -7,7 +7,6 @@ import 'package:pdf_parser/src/elements.dart';
 import 'package:pdf_parser/src/filters.dart';
 import 'package:pdf_parser/src/font.dart';
 import 'package:pdf_parser/src/geometry.dart';
-import 'package:pdf_parser/src/image.dart';
 import 'package:pdf_parser/src/lexer.dart';
 import 'package:pdf_parser/src/objects.dart';
 
