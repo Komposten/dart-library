@@ -95,6 +95,9 @@ class PdfTextSpan {
 /// A line may contain multiple [spans] with different styles (for example a
 /// bold word inside an otherwise regular line). The [text] is the
 /// concatenation of all spans.
+///
+/// [spans] cannot be empty; constructing a line with an empty span list throws
+/// an [ArgumentError].
 class PdfTextLine extends PdfElement {
   @override
   final int pageIndex;
@@ -102,17 +105,28 @@ class PdfTextLine extends PdfElement {
   @override
   final PdfRect bounds;
 
+  /// The spans that make up this line.
+  ///
+  /// This list cannot be empty.
   final List<PdfTextSpan> spans;
 
   /// The full text of the line.
   final String text;
 
+  /// Creates a text line from one or more [spans].
+  ///
+  /// Throws an [ArgumentError] if [spans] is empty.
   PdfTextLine({
     required this.pageIndex,
     required this.bounds,
-    required this.spans,
+    required List<PdfTextSpan> spans,
     String? text,
-  }) : text = text ?? spans.map((span) => span.text).join();
+  }) : spans = List.unmodifiable(spans),
+       text = text ?? spans.map((span) => span.text).join() {
+    if (spans.isEmpty) {
+      throw ArgumentError.value(spans, 'spans', 'Must not be empty');
+    }
+  }
 
   /// Style of the first span (convenience for uniform lines).
   PdfTextStyle get style => spans.first.style;

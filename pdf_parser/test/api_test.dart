@@ -106,6 +106,19 @@ void main() {
     });
   });
 
+  group('PdfTextLine', () {
+    test('rejects an empty span list', () {
+      expect(
+        () => PdfTextLine(
+          pageIndex: 0,
+          bounds: const PdfRect(0, 0, 10, 10),
+          spans: const [],
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('PdfImage', () {
     test('bytes are cached and rawBytes are available', () async {
       final extractor = await loadExtractor(
