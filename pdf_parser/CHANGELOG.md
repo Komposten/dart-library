@@ -4,6 +4,8 @@
 - Extract text lines and images with bounding boxes, page index, font
   metadata, style (size, bold, italic, monospace/serif), color, and rendering
   mode.
+- Configurable text bounding boxes via `PdfTextBoundsMode` (font
+  ascent/descent or baseline plus font height).
 - Lazy `PdfExtractor.extract({int fromPage = 0, int? toPage})` API and
   `extractPage`.
 - Support for classic xref tables, xref streams, object streams, incremental

@@ -25,8 +25,16 @@ import 'package:pdf_parser/src/geometry.dart';
 class PdfExtractor {
   final PdfDocument _document;
 
+  /// How text bounding boxes are calculated.
+  final PdfTextBoundsMode textBoundsMode;
+
   /// Creates an extractor for an in-memory PDF.
-  PdfExtractor.fromBytes(Uint8List bytes) : _document = PdfDocument(bytes);
+  ///
+  /// [textBoundsMode] controls how text bounding boxes are calculated.
+  PdfExtractor.fromBytes(
+    Uint8List bytes, {
+    this.textBoundsMode = PdfTextBoundsMode.ascentDescent,
+  }) : _document = PdfDocument(bytes);
 
   /// The number of pages in the document.
   int get pageCount => _document.pages.length;
@@ -79,7 +87,11 @@ class PdfExtractor {
 
   Iterable<PdfElement> _extractPage(int pageIndex) sync* {
     final page = _document.pages[pageIndex];
-    final interpreter = ContentInterpreter(_document, page);
+    final interpreter = ContentInterpreter(
+      _document,
+      page,
+      textBoundsMode: textBoundsMode,
+    );
     final elements = interpreter.process();
     for (final element in elements) {
       yield element;

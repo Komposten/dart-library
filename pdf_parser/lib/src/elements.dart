@@ -10,6 +10,16 @@ import 'package:pdf_parser/src/objects.dart';
 
 part 'image.dart';
 
+/// How text bounding boxes are calculated.
+enum PdfTextBoundsMode {
+  /// Use the font's ascent and descent from its descriptor.
+  ascentDescent,
+
+  /// Use the baseline as the bottom and one font height (1 em) above it as
+  /// the top.
+  baselineFontHeight,
+}
+
 /// Base class for elements extracted from a PDF page.
 sealed class PdfElement {
   /// Zero-based page index.

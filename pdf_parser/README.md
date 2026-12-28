@@ -56,6 +56,13 @@ the origin at the **top-left**, x pointing right, and y pointing down. Page
 rotation (`/Rotate`) and `/UserUnit` are applied. `PdfExtractor.pageSize`
 returns the visible page size after rotation.
 
+### Text bounding boxes
+
+By default, text bounding boxes use the font's ascent and descent from its
+font descriptor. Pass `textBoundsMode: PdfTextBoundsMode.baselineFontHeight`
+to `PdfExtractor.fromBytes` to instead use the baseline as the bottom and one
+font height (1 em) above the baseline as the top.
+
 ### Text lines and styles
 
 A `PdfTextLine` contains one or more `PdfTextSpan`s. A line can mix styles

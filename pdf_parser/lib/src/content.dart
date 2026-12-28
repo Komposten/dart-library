@@ -319,6 +319,7 @@ class GraphicsState {
 class ContentInterpreter {
   final PdfDocument doc;
   final PdfPageInfo page;
+  final PdfTextBoundsMode textBoundsMode;
   final PageBuilder builder;
 
   GraphicsState state = GraphicsState();
@@ -331,9 +332,12 @@ class ContentInterpreter {
   Map<String, Object?> _resources;
   int _depth = 0;
 
-  ContentInterpreter(this.doc, this.page)
-    : builder = PageBuilder(page),
-      _resources = page.resources;
+  ContentInterpreter(
+    this.doc,
+    this.page, {
+    this.textBoundsMode = PdfTextBoundsMode.ascentDescent,
+  }) : builder = PageBuilder(page),
+       _resources = page.resources;
 
   /// Processes the page's content streams and returns the extracted elements.
   List<PdfElement> process() {
@@ -790,10 +794,14 @@ class ContentInterpreter {
             state.rise,
           );
 
-      final p1 = trm.transform(0, font.descent);
-      final p2 = trm.transform(w, font.descent);
-      final p3 = trm.transform(w, font.ascent);
-      final p4 = trm.transform(0, font.ascent);
+      final (bottom, top) = switch (textBoundsMode) {
+        PdfTextBoundsMode.ascentDescent => (font.descent, font.ascent),
+        PdfTextBoundsMode.baselineFontHeight => (0.0, 1.0),
+      };
+      final p1 = trm.transform(0, bottom);
+      final p2 = trm.transform(w, bottom);
+      final p3 = trm.transform(w, top);
+      final p4 = trm.transform(0, top);
       final bbox = BBox.fromPoints(
         p1.$1,
         p1.$2,

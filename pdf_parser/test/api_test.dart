@@ -5,11 +5,13 @@ import 'package:test/test.dart';
 
 import 'helpers.dart';
 
-PdfExtractor simplePdf(String text) {
+PdfExtractor simplePdf(
+  String text, {
+  PdfTextBoundsMode textBoundsMode = PdfTextBoundsMode.ascentDescent,
+  String fontDict = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+}) {
   final builder = PdfBuilder();
-  final font = builder.addObject(
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-  );
+  final font = builder.addObject(fontDict);
   final content = builder.addStream(
     '',
     'BT /F1 12 Tf 10 100 Td ($text) Tj ET'.codeUnits,
@@ -21,7 +23,10 @@ PdfExtractor simplePdf(String text) {
   );
   builder.setObject(pages, '<< /Type /Pages /Kids [$page 0 R] /Count 1 >>');
   final catalog = builder.addObject('<< /Type /Catalog /Pages $pages 0 R >>');
-  return PdfExtractor.fromBytes(builder.build(root: catalog));
+  return PdfExtractor.fromBytes(
+    builder.build(root: catalog),
+    textBoundsMode: textBoundsMode,
+  );
 }
 
 void main() {
@@ -43,6 +48,28 @@ void main() {
       expect(line.italic, isFalse);
       expect(line.color, PdfColor.black);
       expect(line.renderingMode, 0);
+    });
+
+    test('textBoundsMode controls text bounding boxes', () {
+      final ascentDescent = simplePdf(
+        'Hello',
+        fontDict: '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>',
+      );
+      final ascentLine = ascentDescent
+          .extract()
+          .whereType<PdfTextLine>()
+          .single;
+      expect(ascentLine.bounds.top, closeTo(200 - 100 - 0.683 * 12, 0.001));
+      expect(ascentLine.bounds.bottom, closeTo(200 - 100 + 0.217 * 12, 0.001));
+
+      final baseline = simplePdf(
+        'Hello',
+        textBoundsMode: PdfTextBoundsMode.baselineFontHeight,
+        fontDict: '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>',
+      );
+      final baselineLine = baseline.extract().whereType<PdfTextLine>().single;
+      expect(baselineLine.bounds.top, closeTo(200 - 100 - 12, 0.001));
+      expect(baselineLine.bounds.bottom, closeTo(200 - 100, 0.001));
     });
 
     test('extract returns a lazy iterable', () {
