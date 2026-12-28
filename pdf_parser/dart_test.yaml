@@ -1,0 +1,2 @@
+# This package uses dart:io for zlib and file I/O.
+test_on: vm

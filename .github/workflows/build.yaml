@@ -52,6 +52,14 @@ jobs:
       - name: Install dependencies
         run: dart pub get
 
+      - name: Prepare tests
+        run: |
+          if [ -f "test/setup.dart" ]; then
+            dart run test/setup.dart
+          else
+            echo 'No test setup necessary'
+          fi
+
       - parallel:
         - name: Run tests (Dart VM)
           run: dart test --platform vm
