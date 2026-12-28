@@ -13,6 +13,11 @@
 
 include: package:lints/recommended.yaml
 
+analyzer:
+  exclude:
+    # Flutter-only comparison tooling; analyzed separately with `flutter analyze`.
+    - tool/**
+
 # Uncomment the following section to specify additional rules.
 
 # linter:

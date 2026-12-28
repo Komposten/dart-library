@@ -69,7 +69,7 @@ List<File> _search(Directory directory) {
 }
 
 bool _include(String name) {
-  final excluded = ['lib', 'bin', 'src', RegExp(r'^[.]\w+$')];
+  final excluded = ['lib', 'bin', 'src', 'tool', RegExp(r'^[.]\w+$')];
   final included = ['.build'];
   if (!included.contains(name)) {
     for (final exclude in excluded) {

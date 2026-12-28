@@ -100,6 +100,31 @@ dart run test/benchmark.dart
 The benchmark file is named `benchmark.dart` (not `*_test.dart`), so it is not
 run by `dart test`.
 
+### Comparison with syncfusion_flutter_pdf
+
+The `tool/syncfusion_benchmark/` package contains two scripts that compare
+`pdf_parser` with
+[`syncfusion_flutter_pdf`](https://pub.dev/packages/syncfusion_flutter_pdf):
+
+- `test/benchmark.dart` compares text extraction performance.
+- `test/compare.dart` prints text lines with bounds, fonts, sizes, and styles
+  from both parsers for a sample page.
+
+`syncfusion_flutter_pdf` depends on Flutter, so these scripts are run with
+`flutter test` from the tool package:
+
+```sh
+cd tool/syncfusion_benchmark
+flutter pub get
+flutter test test/benchmark.dart
+flutter test test/compare.dart
+```
+
+The comparison script defaults to page 10 (index 9) of `local/medium-en.pdf`.
+Override the file and page with `--dart-define=PDF=...` and
+`--dart-define=PAGE=...`. It is for visual comparison only and does not assert
+parity.
+
 ## Tests
 
 ```sh
