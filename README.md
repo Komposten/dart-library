@@ -12,6 +12,7 @@ All code in this library is cross-platform and works on both the Dart VM and on 
 |---------|-------------|
 | [todo_or_die](todo_or_die) | Write TODOs in code that ensure you actually do them, with deadlines or other conditions as triggers. |
 | [aside](aside) | Convenient and simple cross-platform isolate runners, like Flutter's `compute`.<br>- `Aside.run` for a simple task with a single return value<br>- `Aside.stream` for tasks that stream values<br>- `Aside.biStream` for full two-way communication |
+| [pdf_parser](pdf_parser) | A fast PDF parser for extracting text and images. |
 
 ## Usage
 
