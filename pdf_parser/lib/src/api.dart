@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'content.dart';
-import 'document.dart';
-import 'elements.dart';
-import 'geometry.dart';
+import 'package:pdf_parser/src/content.dart';
+import 'package:pdf_parser/src/document.dart';
+import 'package:pdf_parser/src/elements.dart';
+import 'package:pdf_parser/src/geometry.dart';
 
 /// Extracts text and images from a PDF document.
 ///

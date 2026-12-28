@@ -1,14 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-
-import 'colorspace.dart';
-import 'document.dart';
-import 'elements.dart';
-import 'errors.dart';
-import 'filters.dart';
-import 'geometry.dart';
-import 'objects.dart';
+import 'package:pdf_parser/src/colorspace.dart';
+import 'package:pdf_parser/src/document.dart';
+import 'package:pdf_parser/src/elements.dart';
+import 'package:pdf_parser/src/errors.dart';
+import 'package:pdf_parser/src/filters.dart';
+import 'package:pdf_parser/src/geometry.dart';
+import 'package:pdf_parser/src/objects.dart';
 
 /// The format of [PdfImage.bytes].
 enum PdfImageFormat {

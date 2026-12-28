@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'document.dart';
-import 'objects.dart';
+import 'package:pdf_parser/src/document.dart';
+import 'package:pdf_parser/src/objects.dart';
 
 /// The kind of a PDF color space.
 enum PdfColorSpaceType {

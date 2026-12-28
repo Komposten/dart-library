@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'lexer.dart';
-import 'objects.dart';
+import 'package:pdf_parser/src/lexer.dart';
+import 'package:pdf_parser/src/objects.dart';
 
 class _CodeRange {
   final int low;

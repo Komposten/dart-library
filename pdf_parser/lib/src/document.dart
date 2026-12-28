@@ -1,13 +1,13 @@
 import 'dart:collection';
 import 'dart:typed_data';
 
-import 'colorspace.dart';
-import 'errors.dart';
-import 'filters.dart';
-import 'font.dart';
-import 'geometry.dart';
-import 'lexer.dart';
-import 'objects.dart';
+import 'package:pdf_parser/src/colorspace.dart';
+import 'package:pdf_parser/src/errors.dart';
+import 'package:pdf_parser/src/filters.dart';
+import 'package:pdf_parser/src/font.dart';
+import 'package:pdf_parser/src/geometry.dart';
+import 'package:pdf_parser/src/lexer.dart';
+import 'package:pdf_parser/src/objects.dart';
 
 enum _XrefType { free, uncompressed, compressed }
 

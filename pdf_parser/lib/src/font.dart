@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'cmap.dart';
-import 'document.dart';
-import 'objects.dart';
+import 'package:pdf_parser/src/cmap.dart';
+import 'package:pdf_parser/src/document.dart';
+import 'package:pdf_parser/src/objects.dart';
 
 class _CidWidthRange {
   final int start;

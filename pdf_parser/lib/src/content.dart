@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'colorspace.dart';
-import 'document.dart';
-import 'elements.dart';
-import 'filters.dart';
-import 'font.dart';
-import 'geometry.dart';
-import 'image.dart';
-import 'lexer.dart';
-import 'objects.dart';
+import 'package:pdf_parser/src/colorspace.dart';
+import 'package:pdf_parser/src/document.dart';
+import 'package:pdf_parser/src/elements.dart';
+import 'package:pdf_parser/src/filters.dart';
+import 'package:pdf_parser/src/font.dart';
+import 'package:pdf_parser/src/geometry.dart';
+import 'package:pdf_parser/src/image.dart';
+import 'package:pdf_parser/src/lexer.dart';
+import 'package:pdf_parser/src/objects.dart';
 
 class BBox {
   double minX;

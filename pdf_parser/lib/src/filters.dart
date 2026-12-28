@@ -2,9 +2,8 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:brotli/brotli.dart';
-
-import 'errors.dart';
-import 'objects.dart';
+import 'package:pdf_parser/src/errors.dart';
+import 'package:pdf_parser/src/objects.dart';
 
 /// Resolves indirect references to their values.
 typedef PdfResolver = Object? Function(Object? value);

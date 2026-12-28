@@ -1,4 +1,4 @@
-import 'geometry.dart';
+import 'package:pdf_parser/src/geometry.dart';
 
 /// Base class for elements extracted from a PDF page.
 abstract class PdfElement {

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'errors.dart';
-import 'objects.dart';
+import 'package:pdf_parser/src/errors.dart';
+import 'package:pdf_parser/src/objects.dart';
 
 /// Result of parsing an indirect object (`N G obj ... endobj`).
 class IndirectObject {
