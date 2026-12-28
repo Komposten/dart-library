@@ -204,6 +204,7 @@ class PageBuilder {
       final style = PdfTextStyle(
         fontName: g.font.baseFont,
         fontFamily: g.font.family,
+        fontStyle: g.font.fontStyle,
         fontSize: g.fontSize,
         bold: g.font.bold,
         italic: g.font.italic,
@@ -258,6 +259,7 @@ class PageBuilder {
   static bool _sameStyle(PdfTextStyle a, PdfTextStyle b) {
     return a.fontName == b.fontName &&
         a.fontFamily == b.fontFamily &&
+        a.fontStyle == b.fontStyle &&
         (a.fontSize - b.fontSize).abs() < 0.01 &&
         a.bold == b.bold &&
         a.italic == b.italic &&

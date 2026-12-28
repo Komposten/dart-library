@@ -7,7 +7,7 @@ A fast PDF parser for extracting text and images, with bounding boxes, font info
 ## Features
 
 - Extracts text lines and images from PDF pages.
-- Includes bounding boxes, page index, font name/family, font size, bold,   italic, monospace/serif hints, text color, and rendering mode.
+- Includes bounding boxes, page index, font name/family/style, font size, bold, italic, monospace/serif hints, text color, and rendering mode.
 - Handles English, Swedish, Chinese, Arabic, and other Unicode text via `ToUnicode` CMaps, standard encodings, Type1 built-in encodings, and TrueType `cmap` fallback.
 - Supports classic xref tables, xref streams, object streams, incremental updates, and a fallback object scan for damaged files.
 - Supports Flate, ASCIIHex, ASCII85, RunLength, LZW, and Brotli stream filters, including PNG and TIFF predictors.

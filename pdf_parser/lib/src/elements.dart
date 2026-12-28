@@ -24,11 +24,15 @@ sealed class PdfElement {
 
 /// Style information for a text span or line.
 class PdfTextStyle {
-  /// The font's BaseFont name (including any subset prefix).
+  /// The font's BaseFont name (including any subset prefix), with any
+  /// trailing style suffix removed.
   final String fontName;
 
   /// A cleaned-up font family name, if available.
   final String? fontFamily;
+
+  /// The style suffix stripped from [fontName], if any (e.g. `Bold`, `Italic`).
+  final String? fontStyle;
 
   /// Effective font size in PDF points.
   final double fontSize;
@@ -56,6 +60,7 @@ class PdfTextStyle {
   const PdfTextStyle({
     required this.fontName,
     this.fontFamily,
+    this.fontStyle,
     required this.fontSize,
     required this.bold,
     required this.italic,
@@ -133,6 +138,7 @@ class PdfTextLine extends PdfElement {
 
   String get fontName => style.fontName;
   String? get fontFamily => style.fontFamily;
+  String? get fontStyle => style.fontStyle;
   double get fontSize => style.fontSize;
   bool get bold => style.bold;
   bool get italic => style.italic;

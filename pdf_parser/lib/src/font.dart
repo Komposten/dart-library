@@ -57,8 +57,17 @@ class _CidWidths {
 /// A parsed PDF font with encoding, widths, and style metadata.
 class PdfFont {
   final String resourceName;
+
+  /// The font's BaseFont name (including any subset prefix), with any
+  /// trailing style suffix removed.
   final String baseFont;
+
+  /// A cleaned-up font family name, if available.
   final String family;
+
+  /// The style suffix stripped from [baseFont], if any (e.g. `Bold`, `Italic`).
+  final String? fontStyle;
+
   final bool bold;
   final bool italic;
   final bool monospace;
@@ -88,6 +97,7 @@ class PdfFont {
     required this.resourceName,
     required this.baseFont,
     required this.family,
+    required this.fontStyle,
     required this.bold,
     required this.italic,
     required this.monospace,
@@ -142,6 +152,9 @@ class PdfFont {
       if (desc is Map) descriptor = desc.cast<String, Object?>();
     }
 
+    final (strippedBaseFont, fontStyle) = _splitFontStyle(baseFont);
+    baseFont = strippedBaseFont;
+
     final flagsVal = doc.resolve(descriptor?['Flags']);
     final flags = flagsVal is num ? flagsVal.toInt() : 0;
     final italicAngleVal = doc.resolve(descriptor?['ItalicAngle']);
@@ -158,9 +171,15 @@ class PdfFont {
     final italicFlag = (flags & (1 << 6)) != 0; // bit 7
     final fixedPitchFlag = (flags & 1) != 0; // bit 1
     final serifFlag = (flags & 2) != 0; // bit 2
+    final styleLower = fontStyle?.toLowerCase();
+    final styleBold = styleLower != null && styleLower.contains('bold');
+    final styleItalic =
+        styleLower != null &&
+        (styleLower.contains('italic') || styleLower.contains('oblique'));
 
     final bold =
         forceBold ||
+        styleBold ||
         _containsAny(lowerName, const [
           'bold',
           'black',
@@ -176,6 +195,7 @@ class PdfFont {
         (stemV >= 120 && stemV > 0);
     final italic =
         italicFlag ||
+        styleItalic ||
         italicAngle != 0 ||
         _containsAny(lowerName, const [
           'italic',
@@ -299,6 +319,7 @@ class PdfFont {
         resourceName: resourceName,
         baseFont: baseFont,
         family: family,
+        fontStyle: fontStyle,
         bold: bold,
         italic: italic,
         monospace: monospace,
@@ -366,6 +387,7 @@ class PdfFont {
       resourceName: resourceName,
       baseFont: baseFont,
       family: family,
+      fontStyle: fontStyle,
       bold: bold,
       italic: italic,
       monospace: monospace,
@@ -389,6 +411,34 @@ class PdfFont {
       fontFile: null,
       doc: doc,
     );
+  }
+
+  static const _styleSuffixes = [
+    '-BoldItalic',
+    '-BoldOblique',
+    '-Bold',
+    '-Italic',
+    '-Oblique',
+    '-Regular',
+    '-Roman',
+    'BoldItalic',
+    'BoldOblique',
+    'Bold',
+    'Italic',
+    'Oblique',
+    'Regular',
+  ];
+
+  static (String, String?) _splitFontStyle(String name) {
+    final lowerName = name.toLowerCase();
+    for (final suffix in _styleSuffixes) {
+      if (name.length <= suffix.length) continue;
+      if (!lowerName.endsWith(suffix.toLowerCase())) continue;
+      final style = name.substring(name.length - suffix.length);
+      final stripped = name.substring(0, name.length - suffix.length);
+      return (stripped, style.startsWith('-') ? style.substring(1) : style);
+    }
+    return (name, null);
   }
 
   static bool _containsAny(String value, List<String> needles) {

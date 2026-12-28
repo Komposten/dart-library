@@ -86,7 +86,8 @@ void main() {
       expect(lines, hasLength(3));
       expect(lines.first.text, 'Header');
       expect(lines.first.bold, isTrue);
-      expect(lines.first.fontName, contains('DejaVuSans-Bold'));
+      expect(lines.first.fontName, contains('DejaVuSans'));
+      expect(lines.first.fontStyle, 'Bold');
     });
 
     test('pdfa document', () async {

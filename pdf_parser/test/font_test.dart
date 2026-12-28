@@ -269,6 +269,70 @@ end
       expect(lines[3].fontFamily, 'Times New Roman');
     });
 
+    test('style suffix is stripped from font name and exposed as metadata', () {
+      final builder = PdfBuilder();
+      final plain = builder.addObject(
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      );
+      final regular = builder.addObject(
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Regular >>',
+      );
+      final bold = builder.addObject(
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
+      );
+      final italic = builder.addObject(
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Italic >>',
+      );
+      final boldItalic = builder.addObject(
+        '<< /Type /Font /Subtype /Type1 '
+        '/BaseFont /ABCDEF+Helvetica-BoldItalic >>',
+      );
+      final content = builder.addStream(
+        '',
+        'BT /F1 12 Tf 10 250 Td (Plain) Tj ET '
+                'BT /F2 12 Tf 10 200 Td (Regular) Tj ET '
+                'BT /F3 12 Tf 10 150 Td (Bold) Tj ET '
+                'BT /F4 12 Tf 10 100 Td (Italic) Tj ET '
+                'BT /F5 12 Tf 10 50 Td (BoldItalic) Tj ET'
+            .codeUnits,
+      );
+      final pages = builder.reserveObject();
+      final page = builder.addObject(
+        '<< /Type /Page /Parent $pages 0 R /MediaBox [0 0 300 300] '
+        '/Resources << /Font << /F1 $plain 0 R /F2 $regular 0 R '
+        '/F3 $bold 0 R /F4 $italic 0 R /F5 $boldItalic 0 R >> >> '
+        '/Contents $content 0 R >>',
+      );
+      builder.setObject(pages, '<< /Type /Pages /Kids [$page 0 R] /Count 1 >>');
+      final catalog = builder.addObject(
+        '<< /Type /Catalog /Pages $pages 0 R >>',
+      );
+      final extractor = PdfExtractor.fromBytes(builder.build(root: catalog));
+      final lines = linesOf(extractor);
+      expect(lines, hasLength(5));
+
+      expect(lines[0].fontName, 'Helvetica');
+      expect(lines[0].fontStyle, isNull);
+
+      expect(lines[1].fontName, 'Helvetica');
+      expect(lines[1].fontStyle, 'Regular');
+      expect(lines[1].bold, isFalse);
+      expect(lines[1].italic, isFalse);
+
+      expect(lines[2].fontName, 'Helvetica');
+      expect(lines[2].fontStyle, 'Bold');
+      expect(lines[2].bold, isTrue);
+
+      expect(lines[3].fontName, 'Helvetica');
+      expect(lines[3].fontStyle, 'Italic');
+      expect(lines[3].italic, isTrue);
+
+      expect(lines[4].fontName, 'ABCDEF+Helvetica');
+      expect(lines[4].fontStyle, 'BoldItalic');
+      expect(lines[4].bold, isTrue);
+      expect(lines[4].italic, isTrue);
+    });
+
     test('descriptor flags for bold and italic', () {
       final builder = PdfBuilder();
       final descriptor = builder.addObject(
