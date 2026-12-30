@@ -1,6 +1,6 @@
 # dart-library
 
-A collection of small Dart snippets and scripts provided as reusable packages.
+A collection of Dart utilities, snippets and scripts provided as reusable packages.
 
 All code in this library is cross-platform and works on both the Dart VM and on web. Most of the code is fully self-contained, with no third-party dependencies (including no dependencies to other packages defined in this repo).
 
