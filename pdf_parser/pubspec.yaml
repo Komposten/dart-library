@@ -1,0 +1,16 @@
+name: pdf_parser
+description: A fast PDF parser for extracting text and images
+version: 1.0.0
+repository: https://github.com/komposten/dart-library
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  archive: ^4.0.9
+  brotli: ^1.1.0
+
+dev_dependencies:
+  http: ^1.6.0
+  lints: ^6.0.0
+  test: ^1.25.6
